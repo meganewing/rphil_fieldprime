@@ -412,8 +412,8 @@ plot_ts <- ggplot(surv_long,
                       fill     = interaction(Immune_Priming, Heat_Priming),
                       linetype = interaction(Immune_Priming, Heat_Priming),
                       group    = interaction(Immune_Priming, Heat_Priming))) +
-  geom_point(aes(y = mortality), alpha = 0.2,
-             position = position_jitter(height = 0.03)) +
+#  geom_point(aes(y = mortality), alpha = 0.2,
+#             position = position_jitter(height = 0.03)) +
   geom_smooth(method = "glm",
               method.args = list(family = "binomial"),
               se = TRUE) +
@@ -460,13 +460,28 @@ plot_ts <- ggplot(surv_long,
     legend.position    = "bottom",
     legend.title.align = 0.5
   ) +
+   scale_x_continuous(expand = c(0, 0), 
+                      breaks = c(5, 10, 15, 20, 25, 30)) + 
+   scale_y_continuous(expand = c(0, 0))
   guides(colour   = guide_legend(nrow = 2),
          fill     = guide_legend(nrow = 2),
          linetype = guide_legend(nrow = 2)); plot_ts
 
 ggsave(plot_ts,
-       filename = file.path(OUT_DIR, "APC26C-survival_timeseries.png"),
+       filename = file.path(OUT_DIR, "APC26C-survival_timeseries.pdf"),
        width = 8, height = 5)
+```
+
+```{r}
+# add inlay 
+
+library(png)
+clam <- readPNG("data/images/cnutt2.png", native = TRUE) 
+plot_ts
+gg <- plot_ts + inset_element(clam, 1, .2, .6, .6)
+gg
+
+ggsave("output/survivalinaly.pdf", gg, width = 10, height = 7)
 ```
 
 ### Plot individual plates (assay replicates)

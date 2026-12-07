@@ -1,0 +1,43 @@
+map
+
+```{r}
+# packages
+# load libraries 
+library(tidyverse)  #includes ggplot2
+library(ggforce)    #used to create globe circle in inset map
+library(ggmap)      #useful mapping data incl. countries & US states
+library(ggspatial)
+library(maps)
+library(mapproj)
+library(mapdata)
+library(marmap)     #plotting with bathymetry
+library(patchwork)
+library(raster)     #used in marmap example
+library(rnaturalearth) 
+library(rnaturalearthdata)
+library(ocedata)
+library(RgoogleMaps)
+library(sf)
+library(units)
+```
+
+```{r}
+# Plot and add points or other ggplot2 layers
+ggmap(puget_map) +
+  labs(x = "Longitude", y = "Latitude", title = "Puget Sound") +
+  theme_minimal()
+
+
+
+map <- autoplot.bathy(bathy, geom = c("raster", "tile"), # didn't care for a contour plot so changed to tile 
+                      show.legend = F) +  #turn off legend
+  scale_fill_gradient2(high = "grey", low = "lightblue", mid = "white", midpoint = 0) + #diverging color pallette 
+  theme(axis.title = element_blank()) +  #remove the axis titles
+  scale_x_continuous(breaks = seq(123,122, -0.5),  #axis tick marks
+                     labels = paste0(seq(123,122, -0.5),'W'), 
+                     expand = c(0, 0)) + 
+  scale_y_continuous(breaks = seq(47,49,0.5), 
+                     labels = paste0(seq(47,49,0.5),'N'),
+                     expand = c(0, 0))
+map
+```
