@@ -21,23 +21,177 @@ library(sf)
 library(units)
 ```
 
+## Cockle
+
 ```{r}
-# Plot and add points or other ggplot2 layers
-ggmap(puget_map) +
-  labs(x = "Longitude", y = "Latitude", title = "Puget Sound") +
-  theme_minimal()
+
+surv_long <- read.csv("../output/APC-survlong.csv")
+
+surv_long$predicted_mortality <- predict(cmodel_ts, type = "response")
+
+plot_ts <- ggplot(surv_long,
+                  aes(x        = hours,
+                      y        = predicted_mortality,
+                      color    = interaction(Immune_Priming, Heat_Priming),
+                      fill     = interaction(Immune_Priming, Heat_Priming),
+                      linetype = interaction(Immune_Priming, Heat_Priming),
+                      group    = interaction(Immune_Priming, Heat_Priming))) +
+
+  geom_smooth(method = "glm",
+              method.args = list(family = "binomial"),
+              se = TRUE, show.legend = FALSE) +
+  scale_linetype_manual(
+    values = c("No.No"   = "solid",
+               "Yes.No"  = "dashed",
+               "No.Yes"  = "dotted",
+               "Yes.Yes" = "dotdash")
+  ) +
+  scale_colour_manual(
+    values = c("No.No"   = "blue",
+               "Yes.No"  = "darkgreen",
+               "No.Yes"  = "purple",
+               "Yes.Yes" = "orange")
+  ) +
+  scale_fill_manual(
+    values = c("No.No"   = "#0072B250",
+               "Yes.No"  = "#009e7350",
+               "No.Yes"  = "#CC79A750",
+               "Yes.Yes" = "#F0E44250")
+  ) +
+  labs(
+    title = paste("Predicted Mortality over Time"),
+ #   x     = "Hours",
+    y     = ""  ) +
+  theme_classic(base_size = 13) +
+  theme(axis.line = element_line(color = "grey60"), 
+        axis.text = element_text(color = "grey60"),
+        axis.ticks = element_line(color = "grey60")) +
+   # scale_x_continuous(expand = c(0, 0), 
+   #                    breaks = c(5, 10, 15, 20, 25, 30)) + 
+   scale_x_continuous(limits = c(4, 42),
+                      expand = c(0, 0), 
+                      breaks = c(4,5, 10, 15, 20, 25, 30, 35, 40, 45)) + 
+   scale_y_continuous(limits = c(0, 1.2),
+                      expand = c(0, 0.0),
+                      breaks = c(0, 0.2, 0.4, 0.6, 0.8, 1.0)) +
+   annotate(geom = "text", x = 37, y = 0.1, 
+            label = "Basket Cockles Incubated at 26C",
+            size = 4, color = "grey60") +
+   annotate(geom = "text", x = 25, y = 1.0, 
+            label = "X", size = 7, color = "red") +
+   annotate(geom = "text", x = 29, y = 1.0, 
+            label = "100% Mortality Reached", size = 4, color = "red") +
+  theme(legend.position = "none",
+        axis.title.x = element_blank(),
+        axis.text.x = element_blank()); plot_ts
+
+```
+
+```{r}
+# add inlay 
+library(png)
+library(patchwork)
+
+clam <- readPNG("../data/images/cnutt2trns.png", native = TRUE) 
+gg <- plot_ts + inset_element(clam, 1, .2, .9, .6)
+gg
+
+# ggsave("output/survivalinaly.pdf", gg, width = 10, height = 7)
+
+```
+
+```{r}
+
+surv_long_M <- read.csv("../output/WC-survlong.csv")
+
+surv_long_M$predicted_mortality <- predict(model_ts, type = "response")
+
+plot_ts2 <- ggplot(surv_long_M,
+                  aes(x        = hours,
+                      y        = predicted_mortality,
+                      color    = interaction(Immune_Priming, Heat_Priming),
+                      fill     = interaction(Immune_Priming, Heat_Priming),
+                      linetype = interaction(Immune_Priming, Heat_Priming),
+                      group    = interaction(Immune_Priming, Heat_Priming))) +
+#  geom_point(aes(y = mortality), alpha = 0.2,
+#             position = position_jitter(height = 0.03)) +
+  geom_smooth(method = "glm",
+              method.args = list(family = "binomial"),
+              se = TRUE) +
+  scale_linetype_manual(
+    values = c("No.No"   = "solid",
+               "Yes.No"  = "dashed",
+               "No.Yes"  = "dotted",
+               "Yes.Yes" = "dotdash"),
+    labels = c("No.No"   = "Control",
+               "Yes.No"  = "Immune Priming with Poly(I:C)",
+               "No.Yes"  = "Heat Priming at 33ºC",
+               "Yes.Yes" = "Combined Immune + Heat Priming"),
+    name = "Priming Treatment"
+  ) +
+  scale_colour_manual(
+    values = c("No.No"   = "blue",
+               "Yes.No"  = "darkgreen",
+               "No.Yes"  = "purple",
+               "Yes.Yes" = "orange"),
+    labels = c("No.No"   = "Control",
+               "Yes.No"  = "Immune Priming with Poly(I:C)",
+               "No.Yes"  = "Heat Priming at 33ºC",
+               "Yes.Yes" = "Combined Immune + Heat Priming"),
+    name = "Priming Treatment"
+  ) +
+  scale_fill_manual(
+    values = c("No.No"   = "#0072B250",
+               "Yes.No"  = "#009e7350",
+               "No.Yes"  = "#CC79A750",
+               "Yes.Yes" = "#F0E44250"),
+    labels = c("No.No"   = "Control",
+               "Yes.No"  = "Immune Priming with Poly(I:C)",
+               "No.Yes"  = "Heat Priming at 33ºC",
+               "Yes.Yes" = "Combined Immune + Heat Priming"),
+    name = "Priming Treatment"
+  ) +
+  labs(
+    title = "",
+    x     = "Hours",
+    y     = "Probability of Mortality"
+  ) +
+  theme_classic(base_size = 13) +
+  theme(
+    legend.position    = "bottom",
+    legend.title.position = "top",
+    legend.title.align = 0.5 ) +
+  theme(axis.line = element_line(color = "grey60"), 
+        axis.text = element_text(color = "grey60"),
+        axis.ticks = element_line(color = "grey60")) +
+  theme(axis.title.y = element_text(hjust = 1.9)) + 
+   scale_x_continuous(expand = c(0, 0), 
+                      breaks = c(5, 10, 15, 20, 25, 30, 35, 40, 45)) + 
+   scale_y_continuous(limits = c(0, 1.2),
+                      expand = c(0, 0.0),
+                      breaks = c(0, 0.2, 0.4, 0.6, 0.8, 1.0)) +
+   annotate(geom = "text", x = 37, y = 0.1, 
+            label = "Manila Clams Incubated at 35C",
+            size = 4, color = "grey60")
+  guides(colour   = guide_legend(nrow = 2),
+         fill     = guide_legend(nrow = 2),
+         linetype = guide_legend(nrow = 2)); plot_ts2
+
+```
+
+```{r}
+
+rphil <- readPNG("../data/images/rphiltrns.png", native = TRUE) 
+gg2 <- plot_ts2 + inset_element(rphil, 1, .2, .9, .6)
+gg2
+```
+
+```{r}
+
+clamsurv <- gg / gg2
+clamsurv
+
+ggsave("../output/survivalinaly.pdf", clamsurv, width = 10, height = 8)
 
 
-
-map <- autoplot.bathy(bathy, geom = c("raster", "tile"), # didn't care for a contour plot so changed to tile 
-                      show.legend = F) +  #turn off legend
-  scale_fill_gradient2(high = "grey", low = "lightblue", mid = "white", midpoint = 0) + #diverging color pallette 
-  theme(axis.title = element_blank()) +  #remove the axis titles
-  scale_x_continuous(breaks = seq(123,122, -0.5),  #axis tick marks
-                     labels = paste0(seq(123,122, -0.5),'W'), 
-                     expand = c(0, 0)) + 
-  scale_y_continuous(breaks = seq(47,49,0.5), 
-                     labels = paste0(seq(47,49,0.5),'N'),
-                     expand = c(0, 0))
-map
 ```

@@ -38,11 +38,11 @@ library(lmerTest)
 # Point this at your transformed mortality CSV (output of transform_mortality.R).
 # If running multiple assay temperatures, either combine files before loading
 # or re-run this script once per file.
-DATA_FILE <- "data/survivalassay_SP1/AP_cockles-26C_mortality.csv"
+DATA_FILE <- "data/survivalassay_SP1/WC_manila-35C_mortality.csv"
 
 # Directory where all outputs (txt, png, etc.) will be written.
 # Trailing slash is optional; file.path() handles it either way.
-OUT_DIR <- "output/AP_cockles_SP1"
+OUT_DIR <- "output/WC_manila_SP1"
 # ─────────────────────────────────────────────────────────────────────────────
 
 surv <- read_csv(DATA_FILE)
@@ -146,7 +146,7 @@ VarCorr(model_ts_full)
 ```
 
 ```{r}
-# initial model results on rand. effects for manilas-26C (SP1): 
+# initial model results on rand. effects for manilas-35C (SP1): 
 # 
 ### no silo vs. OG: 
 # npar AIC BIC logLik -2*log(L) Chisq Df Pr(>Chisq) 
@@ -291,7 +291,7 @@ pairs(emm_ts4)
 ## Write to .txt file
 
 ```{r}
-output_file <- file.path(OUT_DIR, "26C-model_output.txt")
+output_file <- file.path(OUT_DIR, "35C-model_output.txt")
 
 tryCatch({
   sink(output_file, append = FALSE)
@@ -400,6 +400,10 @@ tryCatch({
 cat("Output written to:", output_file, "\n")
 ```
 
+```{r}
+write.csv(surv_long, "output/WC-survlong.csv")
+```
+
 ## Plot: predicted mortality over time
 
 ```{r plot-timeseries}
@@ -468,7 +472,7 @@ plot_ts <- ggplot(surv_long,
          linetype = guide_legend(nrow = 2)); plot_ts
 
 ggsave(plot_ts,
-       filename = file.path(OUT_DIR, "APC26C-survival_timeseries.pdf"),
+       filename = file.path(OUT_DIR, "WC35C-survival_timeseries.pdf"),
        width = 8, height = 5)
 ```
 
@@ -497,44 +501,44 @@ plot3 <-ggplot(surv_long,
   
   geom_smooth(method = "glm", method.args = list(family = "binomial"), se = FALSE) +
   scale_colour_manual(
-    values = c("APC-CC1-26"   = "blue",
-               "APC-CC2-26"  = "darkblue",
-               "APC-CP1-26"  = "forestgreen",
-               "APC-CP2-26" = "darkgreen",
-               "APC-EE1-26"   = "red",
-               "APC-EE2-26"  = "darkred",
-               "APC-EP1-26"  = "orange",
-               "APC-EP2-26" = "goldenrod"),
+    values = c("WC-CC1-35"   = "blue",
+               "WC-CC2-35"  = "darkblue",
+               "WC-CP1-35"  = "forestgreen",
+               "WC-CP2-35" = "darkgreen",
+               "WC-EE1-35"   = "red",
+               "WC-EE2-35"  = "darkred",
+               "WC-EP1-35"  = "orange",
+               "WC-EP2-35" = "goldenrod"),
 
-    labels = c("APC-CC1-26"   = "Control 1",
-               "APC-CC2-26"  = "Control 2",
-               "APC-CP1-26"  = "Immune 1",
-               "APC-CP2-26" = "Immune 2",
-               "APC-EE1-26"   = "Heat 1",
-               "APC-EE2-26"  = "Heat 2",
-               "APC-EP1-26"  = "Combined 1",
-               "APC-EP2-26" = "Combined 2"),
+    labels = c("WC-CC1-35"   = "Control 1",
+               "WC-CC2-35"  = "Control 2",
+               "WC-CP1-35"  = "Immune 1",
+               "WC-CP2-35" = "Immune 2",
+               "WC-EE1-35"   = "Heat 1",
+               "WC-EE2-35"  = "Heat 2",
+               "WC-EP1-35"  = "Combined 1",
+               "WC-EP2-35" = "Combined 2"),
     name = "Priming Treatment"
   ) +
   
   scale_fill_manual(
-    values = c("APC-CC1-26"   = "blue",
-               "APC-CC2-26"  = "darkblue",
-               "APC-CP1-26"  = "forestgreen",
-               "APC-CP2-26" = "darkgreen",
-               "APC-EE1-26"   = "red",
-               "APC-EE2-26"  = "darkred",
-               "APC-EP1-26"  = "orange",
-               "APC-EP2-26" = "goldenrod"),
+    values = c("WC-CC1-35"   = "blue",
+               "WC-CC2-35"  = "darkblue",
+               "WC-CP1-35"  = "forestgreen",
+               "WC-CP2-35" = "darkgreen",
+               "WC-EE1-35"   = "red",
+               "WC-EE2-35"  = "darkred",
+               "WC-EP1-35"  = "orange",
+               "WC-EP2-35" = "goldenrod"),
 
-    labels = c("APC-CC1-26"   = "Control 1",
-               "APC-CC2-26"  = "Control 2",
-               "APC-CP1-26"  = "Immune 1",
-               "APC-CP2-26" = "Immune 2",
-               "APC-EE1-26"   = "Heat 1",
-               "APC-EE2-26"  = "Heat 2",
-               "APC-EP1-26"  = "Combined 1",
-               "APC-EP2-26" = "Combined 2"),
+    labels = c("WC-CC1-35"   = "Control 1",
+               "WC-CC2-35"  = "Control 2",
+               "WC-CP1-35"  = "Immune 1",
+               "WC-CP2-35" = "Immune 2",
+               "WC-EE1-35"   = "Heat 1",
+               "WC-EE2-35"  = "Heat 2",
+               "WC-EP1-35"  = "Combined 1",
+               "WC-EP2-35" = "Combined 2"),
     name = "Priming Treatment"
   ) +
   
